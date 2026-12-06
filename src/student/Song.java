@@ -10,8 +10,6 @@
  */
 package student;
 
-import java.util.*;
-
 /**
  * Song class to hold strings for a song's artist, title, and lyrics
  * Do not add any methods for part 1, just implement the ones that are 
@@ -21,6 +19,10 @@ import java.util.*;
 public class Song implements Comparable {
     // private fields
 
+    private String artist;
+    private String title;
+    private String lyrics;
+
     /**
      * Parameterized constructor
      * @param artist the author of the song
@@ -28,6 +30,9 @@ public class Song implements Comparable {
      * @param lyrics the lyrics as a string with linefeeds embedded
      */
     public Song(String artist, String title, String lyrics) {
+        this.artist = artist;
+        this.title = title;
+        this.lyrics = lyrics;
     }
 
     /**
@@ -35,6 +40,7 @@ public class Song implements Comparable {
      * @return
      */
     public String getArtist() {
+        return artist;
     }
 
     /**
@@ -42,13 +48,17 @@ public class Song implements Comparable {
      * @return
      */
     public String getLyrics() {
+        return lyrics;
     }
+       
+    
 
     /**
      *
      * @return
      */
     public String getTitle() {
+        return title;
     }
 
     /**
@@ -57,6 +67,7 @@ public class Song implements Comparable {
      * @return a formatted string with comma and quotes added
      */
     public String toString() {
+        return artist + ", \"" + title + "\"";
     }
 
     /**
@@ -73,9 +84,16 @@ public class Song implements Comparable {
      */
     @Override
     public int compareTo(Object that) {
+        Song song2 = (Song) that;
+        int artistCompare = this.artist.compareTo(song2.artist);
+        if (artistCompare != 0) {
+            return artistCompare;
+        } else {
+            return this.title.compareTo(song2.title);
+        }
     }
 
- \
+ 
     /**
      * testing method to unit test this class
      * @param args

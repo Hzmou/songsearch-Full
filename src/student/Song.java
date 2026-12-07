@@ -94,10 +94,14 @@ public class Song implements Comparable {
         }
     }
 
-    public static class CmpArtist implements Comparator<Song> {
+    /**
+     * A comparator for comparing songs by their artists.
+     */
+    public static class CmpArtist extends CmpCnt implements Comparator<Song> {
 
         public int compare(Song s1, Song s2) {
-            return s1.artist.compareToIgnoreCase(s2.artist);
+            cmpCnt++;
+            return s1.getArtist().compareToIgnoreCase(s2.getArtist());
         }
 
     }

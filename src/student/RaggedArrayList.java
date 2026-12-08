@@ -190,11 +190,10 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * if no match this might be an unused slot at the end of a level 2 array
      */
     public ListLoc findFront(E item) {
-        
 
         // start the search at the first level array. 
         for (int i = 0; i < l1NumUsed; i++) {
-           // get the level 2 array at this index
+            // get the level 2 array at this index
             L2Array l2Array = (L2Array) l1Array[i];
 
             // check if the last item in this level 2 array 
@@ -229,35 +228,27 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @return the location where this item should go
      */
     public ListLoc findEnd(E item) {
-       
 
-     // same as findFront except we are looking for the 
-     // first item that is greater than the item we are looking for
-      for(int i=0; i< l1NumUsed; i++) {
-          L2Array l2Array = (L2Array) l1Array[i];
-          
-          if(l2Array.numUsed > 0 && 
-            comp.compare(l2Array.items[l2Array.numUsed-1], item) > 0) {
+        // same as findFront except we are looking for the 
+        // first item that is greater than the item we are looking for
+        for (int i = 0; i < l1NumUsed; i++) {
+            L2Array l2Array = (L2Array) l1Array[i];
 
+            if (l2Array.numUsed > 0
+                    && comp.compare(l2Array.items[l2Array.numUsed - 1], item) > 0) {
 
-              for(int j=0; j<l2Array.numUsed; j++) {
-                  if(comp.compare(l2Array.items[j], item) > 0) {
-                      return new ListLoc(i, j);
-                  }
-              }
-          }
+                for (int j = 0; j < l2Array.numUsed; j++) {
+                    if (comp.compare(l2Array.items[j], item) > 0) {
+                        return new ListLoc(i, j);
+                    }
+                }
+            }
 
+        }
 
-
-      }
-
-
-      int lastIndex = l1NumUsed - 1;
+        int lastIndex = l1NumUsed - 1;
         L2Array lastL2Array = (L2Array) l1Array[lastIndex];
         return new ListLoc(lastIndex, lastL2Array.numUsed);
-       
-
-
 
     }
 
@@ -268,8 +259,66 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @param item the thing we are searching for a place to put.
      * @return
      */
-    public boolean add(E item) {
-        // TO DO in part 4 and NOT BEFORE
+      public boolean add(E item) {
+
+        ListLoc loc = findEnd(item);
+
+        int i1 = loc.level1Index;
+        int i2 = loc.level2Index;
+
+        L2Array l2Array = (L2Array) l1Array[i1];
+
+        // first part is inserting the item in the l2Array at the right index 
+        // returned by findEnd()
+        System.arraycopy(l2Array.items, i2, l2Array.items, i2 + 1, l2Array.numUsed - i2);
+        l2Array.items[i2] = item; // assigning the value at location index to the item
+        l2Array.numUsed++;
+        size++;
+
+        // the second part consists of dealing with the level 2 array getting full
+        // we have to double or split l2Array depending on the sizes of l1Array and L2Array
+        // first, we check if the array is full.
+        if (l2Array.numUsed == l2Array.items.length) {
+
+            //now we check if l2Array is smaller than l1Array
+            if (l2Array.items.length < l1Array.length) {
+
+                // if it is smaller l2Array should be doubled.
+                // we copy l2Array into another array twice the length of l2Array
+                l2Array.items = Arrays.copyOf(l2Array.items, (l2Array.items.length) * 2);
+            } else {
+                // if not we split the array the level 2 Array
+                // we declare a second l2Array with the same length as the original array.
+
+                L2Array l2ArrayT = new L2Array(l2Array.items.length);
+                // copying the second half of the original l2Array into the new l2Array
+                System.arraycopy(l2Array.items, (l2Array.items.length) / 2,
+                        l2ArrayT.items, 0, (l2Array.items.length) / 2);
+                // filling the top half of the original l2Array with nulls
+
+                Arrays.fill(l2Array.items, (l2Array.items.length) / 2, l2Array.items.length, null);
+
+                // updating the numUsed for both l2 Arrays
+                l2Array.numUsed = (l2Array.items.length) / 2;
+                l2ArrayT.numUsed = (l2Array.items.length) / 2;
+
+                // we need to copy the l1Array up by one, to insert l2ArrayT into  it.
+                int j = i1 + 1; // index were to insert l2ArrayT.
+
+                System.arraycopy(l1Array, j, l1Array, j + 1, l1NumUsed - j);
+                l1Array[j] = l2ArrayT; // level 1 array at wanted 
+                //index takes the value of the second l2Array
+                l1NumUsed++; // increase the number of values in the level 1 array.
+
+                // we check if l1Array fills up, if it does we double it.
+                if (l1NumUsed == l1Array.length) {
+                    l1Array = Arrays.copyOf(l1Array, l1NumUsed * 2);
+
+                }
+
+            }
+
+        }
 
         return true;
     }

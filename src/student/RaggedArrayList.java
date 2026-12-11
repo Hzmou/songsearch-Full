@@ -178,7 +178,16 @@ public class RaggedArrayList<E> implements Iterable<E> {
          * used to implement the iterator.
          */
         public void moveToNext() {
-            // TO DO IN PART 5 and NOT BEFORE
+
+            L2Array current = (L2Array) l1Array[level1Index];
+            level2Index++;
+
+            if (level2Index >= current.numUsed && level1Index < l1NumUsed - 1) {
+                level1Index++;
+                level2Index = 0;
+
+            }
+
         }
     }
 
@@ -229,13 +238,13 @@ public class RaggedArrayList<E> implements Iterable<E> {
      */
     public ListLoc findEnd(E item) {
 
-        // same as findFront except we are looking for the 
+        // same as findFront except we are looking for the
         // first item that is greater than the item we are looking for
         for (int i = 0; i < l1NumUsed; i++) {
             L2Array l2Array = (L2Array) l1Array[i];
 
             if (l2Array.numUsed > 0
-                    && comp.compare(l2Array.items[l2Array.numUsed - 1], item) > 0) {
+                    && comp.compare(l2Array.items[l2Array.numUsed - 1], item) >= 0) {
 
                 for (int j = 0; j < l2Array.numUsed; j++) {
                     if (comp.compare(l2Array.items[j], item) > 0) {
@@ -243,7 +252,6 @@ public class RaggedArrayList<E> implements Iterable<E> {
                     }
                 }
             }
-
         }
 
         int lastIndex = l1NumUsed - 1;
@@ -259,7 +267,7 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @param item the thing we are searching for a place to put.
      * @return
      */
-      public boolean add(E item) {
+    public boolean add(E item) {
 
         ListLoc loc = findEnd(item);
 
@@ -296,7 +304,8 @@ public class RaggedArrayList<E> implements Iterable<E> {
                         l2ArrayT.items, 0, (l2Array.items.length) / 2);
                 // filling the top half of the original l2Array with nulls
 
-                Arrays.fill(l2Array.items, (l2Array.items.length) / 2, l2Array.items.length, null);
+                Arrays.fill(l2Array.items, l2Array.items.length / 2,
+                        l2Array.items.length, null);
 
                 // updating the numUsed for both l2 Arrays
                 l2Array.numUsed = (l2Array.items.length) / 2;
@@ -330,9 +339,16 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @return true if the item is already in the data structure
      */
     public boolean contains(E item) {
-        // TO DO in part 5 and NOT BEFORE
 
-        return false;
+        // check if the item is in the data structure by finding
+        // the first matching entry
+        ListLoc loc = findFront(item);
+
+        L2Array l2Array = (L2Array) l1Array[loc.level1Index];
+
+        return loc.level2Index < l2Array.numUsed
+                && comp.compare(l2Array.items[loc.level2Index], item) == 0;
+
     }
 
     /**
@@ -393,9 +409,9 @@ public class RaggedArrayList<E> implements Iterable<E> {
          * check to see if there are more items
          */
         public boolean hasNext() {
-            // TO DO in part 5 and NOT BEFORE
-
-            return false;
+            return loc.level1Index < l1NumUsed
+                    && loc.level2Index
+                    < ((L2Array) l1Array[loc.level1Index]).numUsed;
         }
 
         /**

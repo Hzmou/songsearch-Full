@@ -10,14 +10,10 @@
  */
 package student;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import java.util.Random;
-import java.util.Scanner;
 
 /**
  * *
@@ -358,7 +354,20 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @return the filled in array
      */
     public E[] toArray(E[] a) {
-        // TO DO in part 5 and NOT BEFORE
+
+        if (a.length != size) {
+
+            throw new IllegalArgumentException("Array size does not match the size of the RaggedArrayList");
+
+        }
+
+        Iterator<E> it = iterator();
+        int i = 0;
+
+        while (it.hasNext()) {
+            a[i] = it.next();
+            i++;
+        }
 
         return a;
     }
@@ -373,9 +382,28 @@ public class RaggedArrayList<E> implements Iterable<E> {
      * @return the sublist
      */
     public RaggedArrayList<E> subList(E fromElement, E toElement) {
-        // TO DO in part 5 and NOT BEFORE
 
         RaggedArrayList<E> result = new RaggedArrayList<E>(comp);
+
+        // check if fromElement is greater than or equal to
+        //  toElement, if it is we return an empty list
+        if (comp.compare(fromElement, toElement) >= 0) {
+            return result;
+        }
+
+        ListLoc start = findFront(fromElement);
+        ListLoc end = findFront(toElement);
+        ListLoc loc = start;
+
+        while (loc.level1Index < end.level1Index
+                || (loc.level1Index == end.level1Index
+                && loc.level2Index < end.level2Index)) {
+            L2Array l2Array = (L2Array) l1Array[loc.level1Index];
+            result.add(l2Array.items[loc.level2Index]);
+            loc.moveToNext();
+
+        }
+
         return result;
     }
 
@@ -421,9 +449,14 @@ public class RaggedArrayList<E> implements Iterable<E> {
          * the programmer, so it can blow up. They deserve it.
          */
         public E next() {
-            // TO DO in part 5 and NOT BEFORE
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
 
-            throw new IndexOutOfBoundsException();
+            E item = ((L2Array) l1Array[loc.level1Index]).items[loc.level2Index];
+            loc.moveToNext();
+
+            return item;
         }
 
         /**

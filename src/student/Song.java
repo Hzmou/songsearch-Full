@@ -18,9 +18,9 @@ import java.util.Comparator;
  *
  * @author boothe
  */
-public class Song implements Comparable {
-    // private fields
+public class Song implements Comparable<Song> {
 
+    // private fields
     private String artist;
     private String title;
     private String lyrics;
@@ -84,8 +84,7 @@ public class Song implements Comparable {
      * example.
      */
     @Override
-    public int compareTo(Object that) {
-        Song song2 = (Song) that;
+    public int compareTo(Song song2) {
         int artistCompare = this.artist.compareTo(song2.artist);
         if (artistCompare != 0) {
             return artistCompare;
@@ -102,6 +101,15 @@ public class Song implements Comparable {
         public int compare(Song s1, Song s2) {
             cmpCnt++;
             return s1.getArtist().compareToIgnoreCase(s2.getArtist());
+        }
+
+    }
+
+    public static class CmpTitle extends CmpCnt implements Comparator<Song> {
+
+        public int compare(Song s1, Song s2) {
+            cmpCnt++;
+            return s1.getTitle().compareToIgnoreCase(s2.getTitle());
         }
 
     }

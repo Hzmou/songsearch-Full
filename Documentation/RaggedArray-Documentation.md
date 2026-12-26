@@ -33,14 +33,18 @@ Returning the first item greater than `item` places a new duplicate after the ex
 7. If the level-1 array becomes full after the split, double its capacity with `Arrays.copyOf`.
 8. Return `true`.
 
-## Run the `RALtester` GUI for `findFront` and `findEnd`
+## Compile the project
 
-From the repository root on macOS:
+From the repository root, compile the project with Maven:
 
 ```bash
-mkdir -p out
-javac -cp "RALtester.jar:Scaffold.jar" -d out src/student/RaggedArrayList.java
-java -cp "out:RALtester.jar:Scaffold.jar" RALtester.RALtester
+mvn compile
+```
+
+## Run the `RALtester` GUI for `findFront` and `findEnd`
+
+```bash
+java -cp "target/classes:RALtester.jar:Scaffold.jar" RALtester.RALtester
 ```
 
 This launches the first tester, which tests `findFront` and `findEnd`.
@@ -48,14 +52,13 @@ This launches the first tester, which tests `findFront` and `findEnd`.
 ## Run the `RALtester2` GUI for `add()`
 
 ```bash
-javac -cp "RALtester2.jar:Scaffold.jar" -d out src/student/RaggedArrayList.java
-java -cp "out:RALtester2.jar:Scaffold.jar" RALtester.RALtester
+java -cp "target/classes:RALtester2.jar:Scaffold.jar" RALtester.RALtester
 ```
 
 This launches the second tester, which tests `add()`. To run a specific test file, such as `test1.txt`, append it after the main class:
 
 ```bash
-java -cp "out:RALtester2.jar:Scaffold.jar" RALtester.RALtester test1.txt
+java -cp "target/classes:RALtester2.jar:Scaffold.jar" RALtester.RALtester test1.txt
 ```
 
 `RaggedArrayList` does not have its own `main` method; the tester harness loads and exercises it.

@@ -12,8 +12,7 @@
 Run from the repository root:
 
 ```bash
-mkdir -p out
-javac -cp SongSearch.jar -d out src/student/Song.java src/student/SongCollection.java
+mvn compile
 ```
 
 ## Run the console checks
@@ -21,13 +20,13 @@ javac -cp SongSearch.jar -d out src/student/Song.java src/student/SongCollection
 Run `Song`'s manual checks:
 
 ```bash
-java -cp out student.Song
+java -cp target/classes student.Song
 ```
 
 Run `SongCollection` with the song data file:
 
 ```bash
-java -cp out student.SongCollection allSongs.txt
+java -cp target/classes student.SongCollection allSongs.txt
 ```
 
 These are main-method smoke checks, not JUnit tests.
@@ -37,7 +36,7 @@ These are main-method smoke checks, not JUnit tests.
 Run the GUI with the compiled project classes before the GUI JAR on the classpath, so it can load the project’s `SongCollection`:
 
 ```bash
-java -cp "out:SongSearch.jar" songSearch.SongSearchGUI allSongs.txt
+java -cp "target/classes:SongSearch.jar" songSearch.SongSearchGUI allSongs.txt
 ```
 
 In the GUI, use **Browse** and try searching for a song known to be in `allSongs.txt`.

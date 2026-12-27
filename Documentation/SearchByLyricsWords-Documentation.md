@@ -18,3 +18,21 @@ After building the structure, the constructor reports:
 
 - **Construction comparisons** — the number of comparator calls made while adding entries, obtained from the comparator’s `CmpCnt`.
 - **Data-structure statistics** — call `stats()` on the `RaggedArrayList` to report its total size, level-1 array usage, and minimum, average, and maximum level-2 array usage.
+
+## Compile and Run `SearchByLyricsWords`
+
+Run these commands from the project root. The project requires Java 25.
+
+Compile the project:
+
+```bash
+mvn compile
+java -cp target/classes student.SearchByLyricsWords allSongs.txt "example Word"
+
+```
+to run the GUI:
+
+```bash
+mvn compile
+java -cp "target/classes:SongSearch.jar" songSearch.SongSearchGUI allSongs.txt
+```

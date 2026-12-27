@@ -144,7 +144,7 @@ public class SearchByLyricsWords {
      *         searchable words or no songs match
      * @throws IllegalArgumentException if {@code lyricsWords} is {@code null}
      */
-    public Song[] Search(String lyricsWords) {
+    public Song[] search(String lyricsWords) {
 
         if (lyricsWords == null) {
 
@@ -224,7 +224,7 @@ public class SearchByLyricsWords {
        if (args.length > 1) {
             System.out.println("searching for: " + args[1]);
             
-            Song[] byWordsResults = lyricsSearch.Search(args[1]);
+            Song[] byWordsResults = lyricsSearch.search(args[1]);
             
 
             System.out.println("Total Songs = " + byWordsResults.length

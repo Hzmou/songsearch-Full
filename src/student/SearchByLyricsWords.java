@@ -124,6 +124,28 @@ public class SearchByLyricsWords {
                     entry.getValue()));
 }
 
+public void Search(String lyricsWords){
+
+
+    if(lyricsWords == null){
+
+        throw new IllegalArgumentException("Search string cannot be null");
+
+    }
+
+
+    Set<String> queryWords = new LinkedHashSet<>();
+    // Pattern finds all words [a-zA-Z] that are longer than 1 character, 
+    // greedily
+    Pattern pattern = Pattern.compile("[a-zA-Z]{2,}+");
+    Matcher matcher = pattern.matcher(lyricsWords.toLowerCase());
+
+
+    
+
+
+}
+
     public static void main(String[] args) {
         if (args.length == 0) {
             System.err.println("usage: prog songfile");

@@ -10,13 +10,20 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class SearchByLyricsWords {
 
     private static Map<String, Set<Song>> lyricToSongMap;
-    private static  Set<String> commonWords;
+    private static Set<String> commonWords;
 
-      public SearchByLyricsWords(SongCollection sc) {
+    /**
+     * Builds an index from each non-common lyric word to the songs containing it.
+     * Prints how long it took to construct the index.
+     *
+     * @param sc collection of songs whose lyrics will be indexed
+     */
+    public SearchByLyricsWords(SongCollection sc) {
         // Pattern finds all words [a-zA-Z] that are longer than 1 character, greedily
         Pattern pattern = Pattern.compile("[a-zA-Z]{2,}+");
         lyricToSongMap = new TreeMap<>();
@@ -61,8 +68,9 @@ public class SearchByLyricsWords {
         System.out.printf("%19s: %.3fs%n", "Execution Time", Duration.between(start, end).toMillis() / 1000D);
     }
 
-    
-
+    /**
+     * Prints counts and estimated space usage for the lyric-word index.
+     */
     public void statistics() {
 
         // track the number of keys and reference in the entire lyricsMap.
@@ -88,64 +96,118 @@ public class SearchByLyricsWords {
 
     }
 
-   public void top10Words() {
-    SortedMap<String, Integer> top10Words = new TreeMap<>();
-    Instant start = Instant.now();
+    /**
+     * Finds and prints the ten indexed words that occur in the greatest number
+     * of songs, along with the time taken to perform the analysis.
+     */
+    public void top10Words() {
+        SortedMap<String, Integer> top10Words = new TreeMap<>();
+        Instant start = Instant.now();
 
-    for (Map.Entry<String, Set<Song>> entry : lyricToSongMap.entrySet()) {
-        int count = entry.getValue().size();
+        for (Map.Entry<String, Set<Song>> entry : lyricToSongMap.entrySet()) {
+            int count = entry.getValue().size();
 
-        if (top10Words.size() < 10) {
-            top10Words.put(entry.getKey(), count);
-        } else {
-            Map.Entry<String, Integer> leastFrequent = top10Words.entrySet()
-                    .stream()
-                    .min(Map.Entry.comparingByValue())
-                    .orElseThrow();
-
-            if (count > leastFrequent.getValue()) {
-                top10Words.remove(leastFrequent.getKey());
+            if (top10Words.size() < 10) {
                 top10Words.put(entry.getKey(), count);
+            } else {
+                Map.Entry<String, Integer> leastFrequent = top10Words.entrySet()
+                        .stream()
+                        .min(Map.Entry.comparingByValue())
+                        .orElseThrow();
+
+                if (count > leastFrequent.getValue()) {
+                    top10Words.remove(leastFrequent.getKey());
+                    top10Words.put(entry.getKey(), count);
+                }
             }
         }
+
+        Instant end = Instant.now();
+        System.out.printf("%19s: %.3fs%n", "Top 10 Analysis Time",
+                Duration.between(start, end).toMillis() / 1000D);
+
+        System.out.println("Top 10 most common words:");
+        top10Words.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .forEach(entry -> System.out.printf(
+                        "%s: %d songs%n",
+                        entry.getKey(),
+                        entry.getValue()));
     }
 
-    Instant end = Instant.now();
-    System.out.printf("%19s: %.3fs%n", "Top 10 Analysis Time",
-            Duration.between(start, end).toMillis() / 1000D);
+    /**
+     * Finds songs containing every non-common word in the query.
+     *
+     * @param lyricsWords text containing the words to search for
+     * @return matching songs in sorted order, or an empty array if there are no
+     *         searchable words or no songs match
+     * @throws IllegalArgumentException if {@code lyricsWords} is {@code null}
+     */
+    public Song[] Search(String lyricsWords) {
 
-    System.out.println("Top 10 most common words:");
-    top10Words.entrySet().stream()
-            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
-                    .thenComparing(Map.Entry.comparingByKey()))
-            .forEach(entry -> System.out.printf(
-                    "%s: %d songs%n",
-                    entry.getKey(),
-                    entry.getValue()));
-}
+        if (lyricsWords == null) {
 
-public void Search(String lyricsWords){
+            throw new IllegalArgumentException("Search string cannot be null");
 
+        }
 
-    if(lyricsWords == null){
+        Set<String> queryWords = new LinkedHashSet<>();
+        // Pattern finds all words [a-zA-Z] that are longer than 1 character, 
+        // greedily
+        Pattern pattern = Pattern.compile("[a-zA-Z]{2,}+");
+        Matcher matcher = pattern.matcher(lyricsWords.toLowerCase());
 
-        throw new IllegalArgumentException("Search string cannot be null");
+        while (matcher.find()) {
+
+            String word = matcher.group();
+
+            if (!commonWords.contains(word)) {
+                queryWords.add(word);
+            }
+
+        }
+
+        if (queryWords.isEmpty()) {
+            return new Song[0];
+        }
+
+        TreeSet<Song> matches = null;
+
+        for (String word : queryWords) {
+
+            Set<Song> songsForWord = lyricToSongMap.get(word);
+
+            if (songsForWord == null) {
+                return new Song[0];
+
+            }
+
+            if (matches == null) {
+
+                matches = new TreeSet<>(songsForWord);
+
+            } else {
+                matches.retainAll(songsForWord);
+            }
+
+            if (matches.isEmpty()) {
+                return new Song[0];
+
+            }
+
+        }
+
+        return matches.toArray(new Song[0]);
 
     }
 
-
-    Set<String> queryWords = new LinkedHashSet<>();
-    // Pattern finds all words [a-zA-Z] that are longer than 1 character, 
-    // greedily
-    Pattern pattern = Pattern.compile("[a-zA-Z]{2,}+");
-    Matcher matcher = pattern.matcher(lyricsWords.toLowerCase());
-
-
-    
-
-
-}
-
+    /**
+     * Loads songs from the file supplied on the command line, builds the lyric
+     * index, and prints index statistics and the top ten words.
+     *
+     * @param args command-line arguments; the first argument must be a song file
+     */
     public static void main(String[] args) {
         if (args.length == 0) {
             System.err.println("usage: prog songfile");
@@ -156,6 +218,20 @@ public void Search(String lyricsWords){
         SearchByLyricsWords lyricsSearch = new SearchByLyricsWords(sc);
         lyricsSearch.statistics();
         lyricsSearch.top10Words();
+
+        // test the search function. 
+
+       if (args.length > 1) {
+            System.out.println("searching for: " + args[1]);
+            
+            Song[] byWordsResults = lyricsSearch.Search(args[1]);
+            
+
+            System.out.println("Total Songs = " + byWordsResults.length
+                    + ", first songs: ");
+            Stream.of(byWordsResults).limit(10).forEach(System.out::println);
+              
+        }
     }
 
 }

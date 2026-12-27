@@ -5,6 +5,7 @@ student/CmpCnt.class
 student/RaggedArrayList$ListLoc.class
 student/Song$CmpArtist.class
 student/SongCollection.class
+student/SearchByLyricsWords.class
 student/RaggedArrayList$Itr.class
 student/SearchByTitlePrefix.class
 student/SearchByArtistPrefix.class

@@ -1,0 +1,42 @@
+public Song[] search(String lyricsWords) {
+    if (lyricsWords == null) {
+        throw new IllegalArgumentException("lyricsWords cannot be null");
+    }
+
+    Set<String> queryWords = new LinkedHashSet<>();
+    Pattern pattern = Pattern.compile("[a-zA-Z]{2,}+");
+    Matcher matcher = pattern.matcher(lyricsWords.toLowerCase(Locale.ROOT));
+
+    while (matcher.find()) {
+        String word = matcher.group();
+        if (!commonWords.contains(word)) {
+            queryWords.add(word);
+        }
+    }
+
+    if (queryWords.isEmpty()) {
+        return new Song[0];
+    }
+
+    TreeSet<Song> matches = null;
+
+    for (String word : queryWords) {
+        Set<Song> songsForWord = lyricToSongMap.get(word);
+
+        if (songsForWord == null) {
+            return new Song[0];
+        }
+
+        if (matches == null) {
+            matches = new TreeSet<>(songsForWord);
+        } else {
+            matches.retainAll(songsForWord);
+        }
+
+        if (matches.isEmpty()) {
+            return new Song[0];
+        }
+    }
+
+    return matches.toArray(new Song[0]);
+}

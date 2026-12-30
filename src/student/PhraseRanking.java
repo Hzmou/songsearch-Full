@@ -3,8 +3,8 @@ package student;
 public class PhraseRanking {
 
     /*
-      * Helper method that finds the exact match of a phrase so we do not get approximations of the word. 
-       
+      * Helper method that finds the exact match of a phrase so we do not get approximations of the word.
+
      */
     public static int findExactMatch(String word, int position, String lyrics) {
 
@@ -56,7 +56,7 @@ public class PhraseRanking {
 
         lyrics = lyrics.toLowerCase();
         lyricsPhrase = lyricsPhrase.toLowerCase();
-        // remove all extras from the lyrics and the phrase: white space, newlines, single letters. 
+        // remove all extras from the lyrics and the phrase: white space, newlines, single letters.
         String editedLyrics = lyrics.replace("\n", " ").replace("\r", " ")
                 .replaceAll("[^a-zA-Z ]", " ")
                 .trim().replaceAll("\\s+", " ");
@@ -101,7 +101,7 @@ public class PhraseRanking {
             currentRank = endPos - startPos;
 
             // update the rank if the current rank is greater than zero
-            // or greater than the rank we have so far. 
+            // or greater than the rank we have so far.
             if (currentRank > 0 && currentRank < rank) {
 
                 rank = currentRank;
@@ -109,20 +109,23 @@ public class PhraseRanking {
 
             }
 
-            // update the start position 
+            // update the start position
             startPos = findExactMatch(words[0], startPos + 1, editedLyrics);
 
         }
+        if (foundPhrase) {
+            return rank;
+        } else {
+            return -1;
+        }
 
-        return -1;
     }
 
     public static void main(String[] args) {
 
         if (args.length == 0) {
-
-            System.err.println("Usage: prog songfile [seach string]");
-
+            System.err.println("usage: prog songfile [search string]");
+            return;
         }
 
         SongCollection sc = new SongCollection(args[0]);
@@ -133,8 +136,25 @@ public class PhraseRanking {
         int rankCount = 0;
         String lyricsPhrase = args[1];
 
-        System.out.println("Searching for: " + lyricsPhrase);
+        System.out.println("Searching for:" + lyricsPhrase);
+
+        for (Song song : songs) {
+
+            lyrics = song.getLyrics();
+
+            int rank = rankPhrase(lyrics, lyricsPhrase);
+
+            if (rank > 0) {
+
+                System.out.println(rank + " " + song.getArtist() + "\"" + song.getTitle() + "\"");
+                rankCount++;
+            }
+
+        }
+
+        System.out.println("Total songs found " + rankCount);
 
     }
+
 
 }
